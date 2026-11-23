@@ -1,0 +1,27 @@
+plugins = []
+headers = []
+redirects = []
+
+[functions]
+
+  [functions."*"]
+
+[build]
+publish = "/Users/dalila/Desktop/LAVORO/Coaching_Dalila/dist"
+publishOrigin = "config"
+commandOrigin = "config"
+command = "node scripts/build.js"
+
+  [build.environment]
+
+  [build.processing]
+
+    [build.processing.css]
+
+    [build.processing.html]
+
+    [build.processing.images]
+
+    [build.processing.js]
+
+  [build.services]
