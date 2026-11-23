@@ -1,0 +1,12 @@
+# Cartella locale Netlify
+.netlify
+
+# Build generata (si ricrea con: node scripts/build.js)
+dist/
+
+# Foto originali in alta qualità: restano solo sul Mac
+_originali/
+
+# Impostazioni locali e file di sistema
+.claude/settings.local.json
+.DS_Store
