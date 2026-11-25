@@ -10,3 +10,6 @@ _originali/
 # Impostazioni locali e file di sistema
 .claude/settings.local.json
 .DS_Store
+
+# Cartella locale Wrangler (Cloudflare)
+.wrangler

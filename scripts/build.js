@@ -1,5 +1,5 @@
 /*
- * Build del sito: crea la cartella dist/ pubblicata su Netlify.
+ * Build del sito: crea la cartella dist/ da pubblicare online.
  *
  *   node scripts/build.js
  *
