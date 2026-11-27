@@ -1,6 +1,3 @@
-# Cartella locale Netlify
-.netlify
-
 # Build generata (si ricrea con: node scripts/build.js)
 dist/
 

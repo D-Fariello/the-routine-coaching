@@ -1,6 +1,6 @@
 # Dalila, The Routine Coaching
 
-Sito: https://theroutineofficial.com (Netlify, progetto "the-routine-coaching")
+Sito: https://theroutineofficial.com (Cloudflare Pages, progetto "the-routine-coaching", indirizzo di prova https://the-routine-coaching.pages.dev)
 
 ## Dove sta cosa
 
@@ -26,8 +26,12 @@ Il francese è la lingua principale. Quando cambi un testo, cambialo in tutte e 
 Nella cartella del progetto:
 
 ```
-npx netlify-cli deploy --build --prod
+node scripts/build.js && npx wrangler@4.86.0 pages deploy dist --project-name the-routine-coaching --branch main
 ```
+
+La prima volta Wrangler chiede di accedere all'account Cloudflare (`npx wrangler@4.86.0 login`).
+Si usa la versione 4.86.0 perché sul Mac c'è Node 20: le versioni più recenti di Wrangler richiedono Node 22.
+Il push su GitHub **non** pubblica il sito: serve sempre il comando qui sopra.
 
 Prima di pubblicare, la build (`scripts/build.js`) controlla da sola e **si ferma se trova un errore**:
 
