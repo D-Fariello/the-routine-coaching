@@ -73,14 +73,16 @@ export const content = {
     avatar: "img/hero-63.webp",
     /* Galleria scorrevole: foto e/o video (un elemento con src .mp4 diventa video, con poster) */
     gallery: [
+      { src: "img/gallery/hyrox-sled.webp" },    // _originali/galleria/IMG_6844.JPG (ritaglio verticale)
       { src: "img/gallery/dalila-4.webp" },
-      { src: "img/gallery/03.webp" },
+      { src: "img/gallery/hyrox-corsa.webp" },   // _originali/galleria/IMG_6842.JPG (ritaglio verticale)
       { src: "img/gallery/dalila-12.webp" },
-      { src: "img/gallery/04.webp" },
+      { src: "img/gallery/03.webp" },
       { src: "img/gallery/dalila-35.webp" },
+      { src: "img/gallery/04.webp" },
       { src: "img/gallery/02.webp" },
-      { src: "img/gallery/06.webp" },
       { src: "img/gallery/dalila-28.webp" },
+      { src: "img/gallery/06.webp" },
       { src: "img/gallery/dalila-40.webp" },
     ],
   },
