@@ -1,7 +1,10 @@
-# Build generata (si ricrea con: node scripts/build.js)
+# Cartella generata da prepara-pubblicazione.command (si ricrea ogni volta)
+da-pubblicare/
+
+# Build del sito precedente (si ricrea con: cd sito-precedente && node scripts/build.js)
 dist/
 
-# Foto originali in alta qualità: restano solo sul Mac
+# Foto e video originali in alta qualità: restano solo sul Mac
 _originali/
 
 # Impostazioni locali e file di sistema
@@ -10,3 +13,9 @@ _originali/
 
 # Cartella locale Wrangler (Cloudflare)
 .wrangler
+
+# Copie temporanee lasciate dagli strumenti video di macOS
+*.sb-*
+
+# Cache Python
+__pycache__/

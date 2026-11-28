@@ -1,0 +1,3 @@
+# Cloudflare Pages: reindirizzamenti
+# Il vecchio sito aveva la privacy in /privacy.html: chi ha quel link arriva alla nuova pagina
+/privacy.html  /confidentialite.html  301

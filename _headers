@@ -1,0 +1,15 @@
+# Cloudflare Pages: intestazioni HTTP (cache e sicurezza)
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# Font: non cambiano mai, cache 1 anno
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Foto e video: cache 1 settimana
+/img/*
+  Cache-Control: public, max-age=604800
+/video/*
+  Cache-Control: public, max-age=604800
