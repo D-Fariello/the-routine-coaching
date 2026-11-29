@@ -33,6 +33,7 @@ poi apri http://localhost:8080 (ctrl+C per fermare). Supporta i video e non usa 
 ## Pubblicare
 
 1. Doppio clic su `prepara-pubblicazione.command` (oppure `./prepara-pubblicazione.command`): crea la cartella `da-pubblicare` con solo i file del sito.
+   Aggiunge anche un numero di versione a CSS e JS (`versiona.py`), così i visitatori vedono subito gli aggiornamenti invece di una copia vecchia in memoria.
 2. Nella cartella del progetto:
 
 ```

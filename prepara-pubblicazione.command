@@ -7,7 +7,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 OUT="da-pubblicare"
-ESCLUDI=("README.md" ".gitignore" "prepara-pubblicazione.command" "genera-pagine.py" "anteprima.py" "wrangler.toml")
+ESCLUDI=("README.md" ".gitignore" "prepara-pubblicazione.command" "genera-pagine.py" "anteprima.py" "wrangler.toml" "versiona.py")
 ESCLUDI_CARTELLE=("sito-precedente/" ".claude/" "functions/" "database/")   # archivio, impostazioni, codice server e schema del database: non vanno tra i file pubblici
 
 # 1) Rigenera le versioni it/ en/ es/ da index.html + i18n.js
@@ -24,6 +24,9 @@ git ls-files --cached --others --exclude-standard -z . | while IFS= read -r -d '
   mkdir -p "$OUT/$(dirname "$f")"
   cp -p "$f" "$OUT/$f"
 done
+
+# 3) Numeri di versione su CSS e JS: i visitatori vedono subito gli aggiornamenti (niente copie vecchie in memoria)
+python3 versiona.py
 
 echo ""
 echo "Cartella pronta: $(pwd)/$OUT"
