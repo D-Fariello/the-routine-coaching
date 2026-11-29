@@ -13,3 +13,8 @@
   Cache-Control: public, max-age=604800
 /video/*
   Cache-Control: public, max-age=604800
+
+# PDF del plan gratuito: si scarica solo dopo il modulo, non va nei motori di ricerca
+/dl/*
+  X-Robots-Tag: noindex
+  Cache-Control: public, max-age=604800

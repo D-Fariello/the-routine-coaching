@@ -7,8 +7,8 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 OUT="da-pubblicare"
-ESCLUDI=("README.md" ".gitignore" "prepara-pubblicazione.command" "genera-pagine.py" "anteprima.py")
-ESCLUDI_CARTELLE=("sito-precedente/" ".claude/")   # vecchio sito (archivio) e impostazioni locali: non si pubblicano
+ESCLUDI=("README.md" ".gitignore" "prepara-pubblicazione.command" "genera-pagine.py" "anteprima.py" "wrangler.toml")
+ESCLUDI_CARTELLE=("sito-precedente/" ".claude/" "functions/" "database/")   # archivio, impostazioni, codice server e schema del database: non vanno tra i file pubblici
 
 # 1) Rigenera le versioni it/ en/ es/ da index.html + i18n.js
 python3 genera-pagine.py

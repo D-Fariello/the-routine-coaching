@@ -44,6 +44,27 @@ export const content = {
     },
   ],
 
+  /* Estratto di un programma (dal PDF "Gym | 3 days per week", giorno 1). Si apre con "Voir un extrait". */
+  preview: {
+    family: "gym", level: "base",
+    warmup: [
+      ["Arm Circles", "2 × 15", "Forward and backward, increasing range"],
+      ["Shoulder Pass-Through", "2 × 10", "Broom or band overhead, wide grip"],
+      ["Band Pull-Apart", "2 × 15", "Light band, chest height"],
+      ["Cat Cow", "2 × 10", "Thoracic mobility"],
+      ["Inchworm", "2 × 6", "Walk hands out, push up position, walk back"],
+      ["Scapular Push Ups", "2 × 10", "Protract and retract shoulder blades"],
+    ],
+    main: [
+      ["Lat Pulldown", "3 × 10-12", "Full stretch at top"],
+      ["Seated Cable Row", "3 × 10-12", "Elbows close to body"],
+      ["Push Ups", "3 × 10-12", "Chest to floor"],
+      ["Cable Tricep Pushdown", "3 × 10-12", "Elbows fixed at sides"],
+      ["Lateral Arm Raises", "3 × 10-12", "Slight bend in elbow"],
+      ["Seated Push Press", "3 × 10-12", "Controlled overhead press"],
+    ],
+  },
+
   /* Coaching 1:1 a Nizza. price: stringa libera (es. "60 € / séance") oppure null = "Tarif sur demande" */
   coaching: { price: null },
 
@@ -70,7 +91,7 @@ export const content = {
     coaching: "img/quiz-48.webp",       // accanto al coaching (sostituibile con un video: sectionVideos.coaching)
     massage: "img/massaggi/corpo.webp",
     about: "img/contatti-18.webp",
-    avatar: "img/hero-63.webp",
+    avatar: "img/avatar.webp",          // fotina della finestrella WhatsApp (96×96)
     /* Galleria scorrevole: foto e/o video (un elemento con src .mp4 diventa video, con poster) */
     gallery: [
       { src: "img/gallery/hyrox-sled.webp" },    // _originali/galleria/IMG_6844.JPG (ritaglio verticale)
@@ -90,13 +111,29 @@ export const content = {
   /* Hero: video di sfondo (muto, in loop). video null = si vede solo la foto (poster). */
   hero: {
     video: "video/hero.mp4",   // _originali/ecc728dc….mp4, verticale 720×1280, 11 s
-    videoMobile: null,         // versione più leggera per telefono (facoltativa)
+    videoMobile: "video/hero-mobile.mp4",   // versione leggera per telefono (540×960)
     poster: "video/hero.jpg",  // fotogramma a 7 s
   },
 
   /* Video al posto della foto in una sezione (muti, in loop, partono solo quando sono visibili).
      es. coaching: { src: "video/coaching.mp4", poster: "video/coaching.jpg" }. Vuoto = foto di photos. */
   sectionVideos: {},
+
+  /* Podcast: episodi in evidenza (titoli originali da YouTube; copertine salvate in img/podcast) */
+  podcast: {
+    site: "https://podcast.theroutineofficial.com",
+    youtube: "https://www.youtube.com/@TheRoutinePodcast",
+    spotify: "https://open.spotify.com/show/6QOM8tcviz4zyqITwOarqo",
+    apple: "https://podcasts.apple.com/us/podcast/the-routine-podcast/id1869926993",
+    episodes: [
+      { title: "The Period Masterclass: A TED Speaker vous explique vos hormones", guest: "Dinara Mukh", minutes: 44,
+        url: "https://www.youtube.com/watch?v=k9JlyBs1Lbk", image: "img/podcast/ormoni.webp" },
+      { title: "80% des blessures sont évitables", guest: "Lionel Iselin", minutes: 36,
+        url: "https://www.youtube.com/watch?v=-H6F5MdA-dI", image: "img/podcast/infortuni.webp" },
+      { title: "Le Sport est un médicament", guest: "Aloïs Ruetsch", minutes: 36,
+        url: "https://www.youtube.com/watch?v=49KBWDfVOoI", image: "img/podcast/sport-medicina.webp" },
+    ],
+  },
 
   /* Contatti. whatsapp: solo cifre, prefisso internazionale senza + */
   socials: {

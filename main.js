@@ -68,14 +68,62 @@ function renderPrograms() {
           <p class="level__name">${esc(lv.name)}${lv.badge ? `<span class="level__badge">${esc(t(`programs.badge.${lv.badge}`))}</span>` : ""}</p>
           <p class="level__meta">${esc(t(`programs.levels.${lv.id}`))}${lv.days ? `<span class="level__days">${esc(daysLabel(lv.days))}</span>` : ""}</p>
           <span class="level__price">${esc(euro(lv.price))}</span>
-          <a class="btn btn--primary btn--sm level__buy" href="${esc(lv.pay)}" target="_blank" rel="noopener">${esc(t("programs.buy"))}</a>
+          <a class="btn btn--primary btn--sm level__buy" href="${esc(lv.pay)}" target="_blank" rel="noopener" data-buy="${p.id}:${lv.id}">${esc(t("programs.buy"))}</a>
         </li>`).join("")}
       </ul>
+      ${content.preview?.family === p.id ? `<button type="button" class="link-btn" data-preview>${esc(t("programs.preview", { name: findLevel(p.id, content.preview.level).lv.name }))}</button>` : ""}
     </div>`).join("");
-  const { instagram, instagramHandle } = content.socials;
-  $("#program-note").innerHTML = esc(t("programs.note")).replace("{ig}",
-    `<a href="${esc(instagram)}" target="_blank" rel="noopener">${esc(instagramHandle)}</a>`);
 }
+const findLevel = (familyId, levelId) => {
+  const p = content.programs.find((x) => x.id === familyId);
+  return { p, lv: p?.levels.find((x) => x.id === levelId) };
+};
+
+/* Acquisto in 2 passi: 1) Revolut (nuova scheda) 2) conferma su WhatsApp con messaggio pronto.
+   Senza JavaScript il bottone "Acheter" porta comunque a Revolut. */
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-buy]");
+  if (!b) return;
+  const { p, lv } = findLevel(...b.dataset.buy.split(":"));
+  if (!lv) return;
+  e.preventDefault();
+  const price = euro(lv.price);
+  $("#buy-family").textContent = p.name;
+  $("#buy-title").textContent = `${lv.name} · ${price}`;
+  $("#buy-pay").href = lv.pay;
+  $("#buy-pay").textContent = t("buy.pay", { price });
+  $("#buy-wa").href = waLink(t("buy.msg", { name: `${p.name} ${lv.name}`, price }));
+  $("#buy-dialog").showModal();
+});
+
+/* Estratto di un programma */
+document.addEventListener("click", (e) => {
+  if (!e.target.closest("[data-preview]")) return;
+  const pv = content.preview;
+  const { p, lv } = findLevel(pv.family, pv.level);
+  $("#preview-program").textContent = `${p.name} · ${lv.name}`;
+  const SHOWN = 3;   // esercizi visibili per tabella; gli altri restano nascosti (barre grigie, nessun testo)
+  const bar = '<span class="locked-bar" aria-hidden="true"></span>';
+  const table = (key, rows) => {
+    const hidden = rows.length - SHOWN;
+    return `
+    <h3 class="preview__h">${esc(t(`preview.${key}`))}</h3>
+    <table class="preview-table">
+      <thead><tr><th>${esc(t("preview.exercise"))}</th><th>${esc(t("preview.sets"))}</th><th>${esc(t("preview.tips"))}</th></tr></thead>
+      <tbody>${rows.slice(0, SHOWN).map(([n, s, c]) => `<tr><td>${esc(n)}</td><td>${esc(s)}</td><td>${esc(c)}</td></tr>`).join("")}
+        ${hidden > 0 ? Array.from({ length: hidden }, () => `<tr class="locked" aria-hidden="true"><td>${bar}</td><td>${bar}</td><td>${bar}</td></tr>`).join("") : ""}
+      </tbody>
+    </table>
+    ${hidden > 0 ? `<p class="locked-more">🔒 ${esc(t("preview.more", { n: hidden }))}</p>` : ""}`;
+  };
+  $("#preview-body").innerHTML = table("warmup", pv.warmup) + table("main", pv.main) +
+    `<div class="actions"><a class="btn btn--primary" href="${esc(lv.pay)}" data-buy="${p.id}:${lv.id}">${esc(t("preview.cta", { name: lv.name, price: euro(lv.price) }))}</a></div>`;
+  $("#preview-dialog").showModal();
+});
+/* Dall'estratto si passa all'acquisto: chiude l'estratto prima di aprire la finestra d'acquisto */
+document.addEventListener("click", (e) => {
+  if (e.target.closest("#preview-dialog [data-buy]")) $("#preview-dialog").close();
+}, true);
 function selectFamily(id, focus = false) {
   activeFamily = id;
   $$("#program-tabs .tab").forEach((b) => {
@@ -126,6 +174,20 @@ function duration(min) {
 function renderMassages() {
   $("#massage-list").innerHTML = content.massages.map((m) => `
     <li><span>${esc(t(`massage.items.${m.id}`))} <small>${esc(duration(m.minutes))}</small></span><b>${esc(euro(m.price))}</b></li>`).join("");
+}
+
+/* ---------- Podcast ---------- */
+function renderPodcast() {
+  const pc = content.podcast;
+  $("#podcast").hidden = !pc?.episodes?.length;
+  if (!pc?.episodes?.length) return;
+  $("#episodes").innerHTML = pc.episodes.map((e) => `
+    <li class="episode"><a href="${esc(e.url)}" target="_blank" rel="noopener" aria-label="${esc(t("podcast.watch", { guest: e.guest }))}">
+      <img src="${esc(asset(e.image))}" width="640" height="360" loading="lazy" decoding="async" alt="">
+      <h3>${esc(e.title)}</h3>
+      <p>${esc(t("podcast.guest", { guest: e.guest }))} · ${esc(t("podcast.minutes", { n: e.minutes }))}</p>
+    </a></li>`).join("");
+  $$("[data-podcast]").forEach((a) => { if (pc[a.dataset.podcast]) a.href = pc[a.dataset.podcast]; });
 }
 
 /* ---------- Galleria (foto e video) ---------- */
@@ -387,6 +449,63 @@ $$("dialog").forEach((d) => d.addEventListener("click", (e) => {
 }));
 quizDialog.addEventListener("click", (e) => { if (e.target.closest("a")) quizDialog.close(); }, true);
 
+/* ---------- Plan gratuito: modulo → contatto salvato (functions/api/freebie.js) → download del PDF ---------- */
+const freeDialog = $("#freebie-dialog");
+const freeForm = $("#freebie-form");
+let freePdf = null;
+function setFreebieView(done) {
+  freeForm.hidden = done;
+  $("#freebie-done").hidden = !done;
+}
+function downloadPdf() {
+  if (!freePdf) return;
+  const a = document.createElement("a");
+  a.href = freePdf; a.download = "weekly-glute-plan.pdf";
+  document.body.append(a); a.click(); a.remove();
+}
+document.addEventListener("click", (e) => {
+  if (!e.target.closest("[data-freebie-open]")) return;
+  e.preventDefault();
+  setFreebieView(false);
+  $("#freebie-error").hidden = true;
+  freeDialog.showModal();
+  $("input[name=firstName]", freeForm).focus({ preventScroll: true });
+});
+freeForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const err = $("#freebie-error");
+  err.hidden = true;
+  if (!freeForm.checkValidity()) { freeForm.reportValidity(); return; }
+  const data = Object.fromEntries(new FormData(freeForm));
+  const btn = $("[type=submit]", freeForm);
+  btn.disabled = true;
+  btn.textContent = t("freebie.form.sending");
+  try {
+    const res = await fetch("/api/freebie", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ firstName: data.firstName, email: data.email, place: data.place || null,
+        consent: data.consent === "on", lang, website: data.website }),
+    });
+    const out = await res.json();
+    if (!res.ok || !out.ok) throw new Error(out.error || "server");
+    freePdf = out.pdf;
+    $("#freebie-done-title").textContent = t("freebie.form.doneTitle", { name: data.firstName.trim() });
+    setFreebieView(true);
+    downloadPdf();
+  } catch (ex) {
+    err.textContent = t(ex.message === "invalid" ? "freebie.form.invalid" : "freebie.form.error");
+    err.hidden = false;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = t("freebie.form.submit");
+  }
+});
+$("#freebie-again").addEventListener("click", downloadPdf);
+$("#freebie-programs").addEventListener("click", () => {
+  freeDialog.close();
+  selectFamily("booty");
+});
+
 /* ---------- WhatsApp: icona flottante + finestrella ---------- */
 const waChat = $("#wa-chat");
 const waFloat = $(".wa-float");
@@ -473,6 +592,7 @@ renderResults();
 renderCoaching();
 renderMassages();
 renderGallery();
+renderPodcast();
 renderQuiz();
 setupHero();
 setupMedia();

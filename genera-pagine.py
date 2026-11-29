@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Genera it/index.html, en/index.html, es/index.html da index.html (francese) + i testi di i18n.js.
+"""Aggiorna i testi francesi di index.html da i18n.js e genera it/, en/, es/ (index.html).
+
+Unico posto per i testi: i18n.js. index.html contiene la struttura della pagina;
+i suoi testi francesi vengono riscritti da qui (servono a Google e alle anteprime dei link).
 
 Si lancia da solo con prepara-pubblicazione.command. A mano:  python3 genera-pagine.py
 Non modificare a mano le pagine generate: vengono riscritte ogni volta.
@@ -37,11 +40,8 @@ def flat(d, prefix=""):
     return out
 
 
-def build(lang, fr, tr, page):
-    missing = sorted(k for k in fr if k not in tr and not k.startswith("tbd."))
-    T = lambda k: tr.get(k, fr.get(k, k))
-    s = page
-
+def apply_texts(s, T):
+    """Inserisce i testi di una lingua negli elementi data-i18n / data-i18n-html / data-i18n-attr e nel <head>."""
     # 1) Testi: data-i18n (testo), data-i18n-html (HTML), data-i18n-attr (attributi)
     s = re.sub(r'(<(\w+)[^>]*?data-i18n="([\w.]+)"[^>]*>)(.*?)(</\2>)',
                lambda m: m.group(1) + html.escape(T(m.group(3)), quote=False) + m.group(5), s, flags=re.S)
@@ -59,14 +59,23 @@ def build(lang, fr, tr, page):
                 tag = tag.replace(" data-i18n-attr=", f' {attr}="{val}" data-i18n-attr=', 1)
         return tag
     s = re.sub(r'<[^>]*?data-i18n-attr="([^"]+)"[^>]*>', attrs, s)
-
-    # 2) <head>: lingua, titolo, descrizione, Open Graph, canonical
-    s = s.replace('<html lang="fr">', f'<html lang="{lang}">', 1)
     title, desc = html.escape(T("meta.title"), quote=True), html.escape(T("meta.description"), quote=True)
     s = re.sub(r'<title>.*?</title>', f'<title>{title}</title>', s, count=1)
     s = re.sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{desc}">', s, count=1)
     s = re.sub(r'<meta property="og:title" content="[^"]*">', f'<meta property="og:title" content="{title}">', s, count=1)
     s = re.sub(r'<meta property="og:description" content="[^"]*">', f'<meta property="og:description" content="{desc}">', s, count=1)
+    s = re.sub(r'<meta property="og:image:alt" content="[^"]*">', f'<meta property="og:image:alt" content="{title}">', s, count=1)
+    return s
+
+
+def build(lang, fr, tr, page):
+    missing = sorted(k for k in fr if k not in tr and not k.startswith("tbd."))
+    T = lambda k: tr.get(k, fr.get(k, k))
+    s = apply_texts(page, T)
+
+    # 2) <head>: lingua, immagine di condivisione, canonical
+    s = s.replace('<html lang="fr">', f'<html lang="{lang}">', 1)
+    s = s.replace(f'{SITE_URL}/img/og-image.jpg', f'{SITE_URL}/img/og-image-{lang}.jpg')
     s = s.replace('<meta property="og:locale" content="fr_FR">', f'<meta property="og:locale" content="{LANGS[lang]}">')
     s = s.replace(f'<link rel="canonical" href="{SITE_URL}/">', f'<link rel="canonical" href="{SITE_URL}/{lang}/">')
     s = s.replace(f'<meta property="og:url" content="{SITE_URL}/">', f'<meta property="og:url" content="{SITE_URL}/{lang}/">')
@@ -100,7 +109,13 @@ def build(lang, fr, tr, page):
 def main():
     data = load_i18n()
     fr = flat(data["fr"])
-    page = (ROOT / "index.html").read_text(encoding="utf-8")
+    # 0) Pagina francese: testi riscritti da i18n.js (un solo posto da modificare)
+    index = ROOT / "index.html"
+    old = index.read_text(encoding="utf-8")
+    page = apply_texts(old, lambda k: fr.get(k, k))
+    if page != old:
+        index.write_text(page, encoding="utf-8")
+        print("✓ index.html: testi francesi aggiornati da i18n.js")
     dashes = [k for k, v in fr.items() if "–" in v or "—" in v]
     for lang in LANGS:
         tr = flat(data.get(lang, {}))

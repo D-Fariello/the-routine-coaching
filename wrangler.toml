@@ -1,0 +1,11 @@
+# Configurazione Cloudflare Pages (letta da "wrangler pages deploy" e "wrangler pages dev").
+# La cartella pubblicata è quella creata da prepara-pubblicazione.command.
+name = "the-routine-coaching"
+pages_build_output_dir = "da-pubblicare"
+compatibility_date = "2025-09-01"
+
+# Database dei contatti del plan gratuito (functions/api/freebie.js → env.DB)
+[[d1_databases]]
+binding = "DB"
+database_name = "theroutine-leads"
+database_id = "56f300c0-cf6f-471c-a513-fba25f031897"   # creato il 29/11/2026, regione Europa occidentale
